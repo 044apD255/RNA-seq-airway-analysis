@@ -18,17 +18,21 @@ for (p in pkgs) {
   library(p, character.only = TRUE)
 }
 
-#패키지 잘  물러와졌는지 확인
+# Check if packages loaded successfully
 sessionInfo()
 
 data(airway)
 airway
-#불러온 airway 데이터가 잘 불러와졌는지 클래스, 규격확인, head()를 통해서 알아보는 과정  
-#(SummarizedExperiment - RangedSummarizedExperiment(유전자의 위치정보 포함))
+
+# Check airway dataset loading: class, size, and head()
+#(SummarizedExperiment - RangedSummarizedExperiment(containing genomic coordinates))
+
 class(airway)
 dim(assay(airway))
 head(as.data.frame(colData(airway)))
-#step4: counts + metadata 꺼내기
+
+#step4: Extracting counts and metadata
+
 library(SummarizedExperiment)
 counts <- assay(airway)
 meta   <- as.data.frame(colData(airway))
@@ -36,7 +40,9 @@ meta   <- as.data.frame(colData(airway))
 dim(counts)
 names(meta)
 head(meta)
-#Step5: ㅡ making a library size graph (샘플 별 카운트 총 합계로 그래프 만드는 것)
+
+#Step5: ㅡ Create a library size plot using total counts per sample
+
 library(dplyr)
 library(ggplot2)
 libsize <- colSums(counts)
@@ -58,8 +64,9 @@ p1
 ggsave("figures/day1_library_size.png", plot = p1, width = 7, height = 4)
 
 #PCA 
+
 log_counts <- log2(counts + 1)
-#counts는 분포가 너무 치우쳐서 PCA가 큰 값에 끌려가서 log로 변환해 주기 
+# Log-transform counts to handle highly skewed distribution and prevent PCA form being dominated by large values
 pca <- prcomp(t(log_counts), center=TRUE, scale. = FALSE)
 
 pca_df <- data.frame(
@@ -68,13 +75,15 @@ pca_df <- data.frame(
   PC2 = pca$x[, 2]
 )
 
-# meta에 sample 열 붙여서 조인
+# Merge sample column with meta 
+
 meta2 <- meta
 meta2$sample <- rownames(meta2)
 
 pca_df <- merge(pca_df, meta2, by = "sample")
 
-#pca결과 그래프로 만들기 
+# Plot PCA results
+
 library(ggplot2)
 
 p_pca <- ggplot(pca_df, aes(x = PC1, y = PC2, color = dex)) +
@@ -91,7 +100,7 @@ p_pca
 
 ##ggsave("figures/day_1PCA.png", plot = p_pca, width = 7, height = 4)
 
-#PCA 그래프 + 통계지표
+#PCA plot and summary statistics 
 
 percentVar <- (pca$sdev^2) / sum(pca$sdev^2) * 100
 
@@ -104,6 +113,6 @@ ggplot(pca_df, aes(PC1, PC2, color=dex, shape=cell)) +
     title = "PCA of airway samples"
   )
 ## ggsave("figures/day_1PCA_stat.png", plot = p2_pca, width = 7, height = 4)
-## rm(p2_pca) / Environment에서 p2_pca 지우는 명령어
+## rm(p2_pca) -> Remove p2_pca from environment
 
 
