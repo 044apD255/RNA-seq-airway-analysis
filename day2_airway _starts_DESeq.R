@@ -70,7 +70,9 @@ ggplot(vol, aes(x = log2FoldChange, y = neglog10_padj)) +
 
 summary(res)
 head(res_tbl, 10)
-#기준선표시한 볼케이노 그래프프
+
+# Voclano plot with base line
+
 ggplot(vol, aes(x = log2FoldChange, y = neglog10_padj)) +
   geom_point(alpha = 0.5, size = 1) +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed") +
@@ -82,14 +84,15 @@ ggplot(vol, aes(x = log2FoldChange, y = neglog10_padj)) +
     y = "-log10(padj)"
   )
 
-# 상위 유전자만 라벨 붙이기 (padj 기준 상위 10개)
+# Label the top 10 genes based on padj
+
 top_genes <- vol |>
   filter(sig) |>
   arrange(padj) |>
   slice(1:10)
 
 ##BiocManager::install("ggrepel")
-#다운로드된 바이너리 패키지들은 다음의 위치에 있습니다 / C:\Users\lynny\AppData\Local\Temp\RtmpA3fYvF\downloaded_packages / C:\Users\lynny\AppData\Local\Temp\RtmpA3fYvF\downloaded_packages 다운로드 후 
+# The downloaded binary packages are located here -> C:\Users\lynny\AppData\Local\Temp\RtmpA3fYvF\downloaded_packages / C:\Users\lynny\AppData\Local\Temp\RtmpA3fYvF\downloaded_packages 다운로드 후 
 
 library(ggrepel)
 
@@ -97,8 +100,9 @@ ggplot(vol, aes(log2FoldChange, neglog10_padj)) +
   geom_point(alpha = 0.4) +
   geom_text_repel(
     data = top_genes,
-    aes(label = gene),
+    aes(label = gene),            
     size = 3
   ) +
   theme_bw()
 
+   
